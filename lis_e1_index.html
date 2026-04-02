@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIS-E1 | Learning Intelligence System — Experiment 1</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#1A6B72;--teal-light:#e0f0f1;--teal-dark:#145358;
+  --amber:#D4860A;--amber-light:#fdf0db;
+  --white:#fff;--grey-bg:#F2F2F2;--grey-border:#E0E0E0;--grey-text:#6B7280;--dark:#1F2937;
+  --success:#10B981;--error:#EF4444;
+  --header-h:56px;--tab-h:44px;--divider-w:6px;--left-pct:40;
+}
+html,body{height:100%;overflow:hidden;font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--dark);background:var(--grey-bg)}
+
+/* HEADER */
+#header{position:fixed;top:0;left:0;right:0;height:var(--header-h);z-index:100;background:var(--white);border-bottom:2px solid var(--teal);display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+#header .logo-area{display:flex;align-items:center;gap:10px;min-width:0;flex-shrink:1}
+#header .logo-icon{width:34px;height:34px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:var(--white);font-weight:700;font-size:14px;flex-shrink:0}
+#header .logo-text{font-size:13px;font-weight:600;color:var(--teal);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#header .progress-area{text-align:center;font-size:12px;color:var(--grey-text);white-space:nowrap}
+#header .progress-area span{font-weight:600;color:var(--dark)}
+.score-badge{margin-left:8px;background:var(--teal-light);color:var(--teal);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+#header .controls{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.btn{padding:6px 14px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn-outline{background:var(--white);color:var(--teal);border:1.5px solid var(--teal)}
+.btn-outline:hover{background:var(--teal-light)}
+.btn-outline:disabled{opacity:.4;cursor:default}
+.btn-primary{background:var(--teal);color:var(--white)}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-complete{background:var(--grey-bg);color:var(--grey-text);border:1.5px solid var(--grey-border)}
+.btn-complete.completed{background:var(--teal);color:var(--white);border-color:var(--teal)}
+
+/* MAIN LAYOUT */
+#main{position:fixed;top:var(--header-h);left:0;right:0;bottom:0;display:grid;grid-template-columns:calc(var(--left-pct)*1% - var(--divider-w)/2) var(--divider-w) 1fr}
+
+/* LEFT PANEL */
+#left-panel{background:var(--white);overflow:hidden;display:flex;flex-direction:column}
+#sop-sticky-header{padding:12px 20px;background:var(--white);border-bottom:1px solid var(--grey-border);flex-shrink:0}
+#sop-sticky-header h2{font-size:14px;font-weight:700;color:var(--teal);line-height:1.3}
+#sop-sticky-header .section-indicator{font-size:11px;color:var(--grey-text);margin-top:2px}
+#sop-content{flex:1;overflow-y:auto;padding:0}
+#sop-content::-webkit-scrollbar{width:5px}
+#sop-content::-webkit-scrollbar-thumb{background:var(--teal);border-radius:4px}
+.sop-section{border-bottom:1px solid var(--grey-border)}
+.sop-section-header{display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;transition:all .15s;user-select:none;border-left:3px solid transparent}
+.sop-section-header:hover{background:var(--grey-bg)}
+.sop-section-header.active{border-left-color:var(--teal);background:var(--teal-light)}
+.sop-section-header .sec-num{width:24px;height:24px;border-radius:50%;background:var(--grey-bg);color:var(--grey-text);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.sop-section-header.active .sec-num{background:var(--teal);color:var(--white)}
+.sop-section-header.completed-sec .sec-num{background:var(--success);color:var(--white)}
+.sop-section-header .sec-title{font-size:12px;font-weight:600;color:var(--dark);flex:1}
+.sop-section-header .chevron{font-size:13px;color:var(--grey-text);transition:transform .2s}
+.sop-section-header.active .chevron{transform:rotate(90deg)}
+.sop-section-body{display:none;padding:4px 16px 14px 48px}
+.sop-section-header.active+.sop-section-body{display:block}
+.sop-step{padding:5px 0;font-size:12px;line-height:1.65;color:var(--dark)}
+.sop-step.highlighted{background:var(--amber-light);margin:2px -6px;padding:5px 6px;border-radius:5px}
+.sop-note{padding:6px 10px;margin:6px 0;background:#fff8e1;border-left:3px solid var(--amber);font-size:11px;color:#7c5e00;border-radius:0 4px 4px 0}
+.marble-badge{display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:10px;background:var(--teal-light);color:var(--teal);font-size:10px;font-weight:700;cursor:pointer;transition:all .15s;border:1px solid transparent;position:relative;vertical-align:middle}
+.marble-badge:hover{background:var(--teal);color:var(--white);border-color:var(--teal)}
+.marble-tooltip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--dark);color:var(--white);padding:6px 10px;border-radius:6px;font-size:10px;font-weight:400;white-space:nowrap;z-index:50;pointer-events:none;max-width:280px;white-space:normal;text-align:center}
+.marble-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--dark)}
+.marble-badge:hover .marble-tooltip{display:block}
+
+/* DIVIDER */
+#divider{background:var(--teal);cursor:col-resize;position:relative;z-index:20;display:flex;align-items:center;justify-content:center}
+#divider::after{content:'⋮';color:rgba(255,255,255,.6);font-size:16px}
+#divider:hover{background:var(--teal-dark)}
+
+/* RIGHT PANEL */
+#right-panel{background:var(--grey-bg);overflow:hidden;display:flex;flex-direction:column}
+#room-tabs{display:flex;background:var(--white);border-bottom:1px solid var(--grey-border);overflow-x:auto;flex-shrink:0;height:var(--tab-h)}
+#room-tabs::-webkit-scrollbar{height:0}
+.room-tab{padding:0 16px;font-size:12px;font-weight:500;color:var(--grey-text);cursor:pointer;white-space:nowrap;border-bottom:2.5px solid transparent;display:flex;align-items:center;transition:all .15s;flex-shrink:0}
+.room-tab:hover{color:var(--teal);background:var(--teal-light)}
+.room-tab.active{color:var(--teal);font-weight:700;border-bottom-color:var(--teal)}
+#viewer-area{flex:1;position:relative;background:#111;overflow:hidden}
+#viewer-area iframe{width:100%;height:100%;border:none}
+#viewer-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.5);font-size:14px;gap:10px}
+#viewer-placeholder .icon{font-size:48px}
+#room-info{background:var(--white);padding:10px 16px;border-top:1px solid var(--grey-border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#room-info .info-left{display:flex;flex-direction:column;gap:1px}
+.room-name{font-size:13px;font-weight:700;color:var(--dark)}
+.room-meta{font-size:11px;color:var(--grey-text)}
+.room-desc{font-size:11px;color:var(--grey-text);margin-top:1px}
+#show-anchors-btn{padding:5px 12px;border-radius:6px;background:var(--teal-light);color:var(--teal);font-size:11px;font-weight:600;border:1px solid var(--teal);cursor:pointer;transition:all .15s;white-space:nowrap}
+#show-anchors-btn:hover{background:var(--teal);color:var(--white)}
+
+/* ANCHOR PANEL */
+#anchor-panel{position:fixed;top:var(--header-h);right:0;width:340px;bottom:0;background:var(--white);box-shadow:-4px 0 20px rgba(0,0,0,.15);transform:translateX(100%);transition:transform .25s;z-index:200;display:flex;flex-direction:column}
+#anchor-panel.open{transform:translateX(0)}
+#anchor-panel .panel-header{padding:12px 16px;background:var(--teal);color:var(--white);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#anchor-panel .panel-header h3{font-size:13px;font-weight:700}
+.panel-close{background:none;border:none;color:var(--white);font-size:18px;cursor:pointer}
+#anchor-list{flex:1;overflow-y:auto;padding:8px}
+.anchor-item{padding:8px 12px;border-radius:6px;background:var(--grey-bg);margin-bottom:6px;border-left:3px solid var(--teal)}
+.anchor-item .aid{font-size:11px;font-weight:700;color:var(--teal)}
+.anchor-item .aloc{font-size:11px;color:var(--grey-text);margin-top:1px}
+.anchor-item .aact{font-size:11px;color:var(--dark);margin-top:3px}
+
+/* QUIZ */
+#quiz-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center}
+#quiz-overlay.visible{display:flex}
+#quiz-modal{background:var(--white);border-radius:14px;width:540px;max-width:92vw;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.qm-header{padding:18px 22px;background:var(--teal);color:var(--white);border-radius:14px 14px 0 0}
+.qm-header h3{font-size:15px;font-weight:700}
+.qm-header p{font-size:12px;opacity:.85;margin-top:3px}
+#quiz-body{padding:18px 22px}
+.quiz-question{margin-bottom:18px}
+.qq-text{font-size:13px;font-weight:600;margin-bottom:8px;line-height:1.5}
+.quiz-option{display:block;width:100%;text-align:left;padding:9px 12px;margin-bottom:5px;border:1.5px solid var(--grey-border);border-radius:7px;background:var(--white);font-size:12px;cursor:pointer;transition:all .15s}
+.quiz-option:hover:not(.answered){border-color:var(--teal);background:var(--teal-light)}
+.quiz-option.correct{border-color:var(--success);background:#d1fae5;color:#065f46;font-weight:600}
+.quiz-option.wrong{border-color:var(--error);background:#fee2e2;color:#991b1b}
+.quiz-option.answered{cursor:default}
+#quiz-footer{padding:12px 22px;border-top:1px solid var(--grey-border);text-align:right}
+
+/* MOBILE */
+@media(max-width:768px){
+  #main{grid-template-columns:1fr;grid-template-rows:50vh var(--divider-w) 1fr}
+  #main>#right-panel{order:-1}
+  #divider{cursor:row-resize}#divider::after{content:'⋯'}
+  #header .logo-text{display:none}
+  #header .controls .btn{padding:5px 8px;font-size:11px}
+  .room-tab{padding:0 10px;font-size:11px}
+  #anchor-panel{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="logo-area">
+    <div class="logo-icon">LIS</div>
+    <div class="logo-text">LIS-E1 | Learning Intelligence System — Experiment 1</div>
+  </div>
+  <div class="progress-area">
+    Section <span id="hdr-section">1</span> of <span id="hdr-total">15</span> | Room: <span id="hdr-room">Change Room Grade B</span>
+    <span class="score-badge" id="hdr-score">&#10003; 0/0 checks passed</span>
+  </div>
+  <div class="controls">
+    <button class="btn btn-outline" id="btn-prev" onclick="navStep(-1)">&larr; Previous</button>
+    <button class="btn btn-outline" id="btn-next" onclick="navStep(1)">Next &rarr;</button>
+    <button class="btn btn-complete" id="btn-mark" onclick="markComplete()">Mark Complete</button>
+  </div>
+</header>
+
+<div id="main">
+  <div id="left-panel">
+    <div id="sop-sticky-header">
+      <h2 id="sop-title">Gowning, Plant Entry &amp; Exit Procedure — Grade C &amp; D Areas</h2>
+      <div class="section-indicator">Section <span id="sop-sec-num">1</span> &mdash; <span id="sop-sec-name">Loading...</span></div>
+    </div>
+    <div id="sop-content"></div>
+  </div>
+  <div id="divider"></div>
+  <div id="right-panel">
+    <div id="room-tabs"></div>
+    <div id="viewer-area">
+      <div id="viewer-placeholder"><div class="icon">&#127981;</div><div>Select a room tab or click a marble badge</div></div>
+    </div>
+    <div id="room-info">
+      <div class="info-left">
+        <div class="room-name" id="ri-name">Change Room Grade B</div>
+        <div class="room-meta" id="ri-meta">Scene-1 / M-00 &middot; 1 anchor(s)</div>
+        <div class="room-desc" id="ri-desc">Exterior view of the manufacturing plant</div>
+      </div>
+      <button id="show-anchors-btn" onclick="toggleAnchorPanel()">&#128203; Show Marble Anchors</button>
+    </div>
+  </div>
+</div>
+
+<div id="anchor-panel">
+  <div class="panel-header">
+    <h3 id="ap-title">Marble Anchors</h3>
+    <button class="panel-close" onclick="toggleAnchorPanel()">&#10005;</button>
+  </div>
+  <div id="anchor-list"></div>
+</div>
+
+<div id="quiz-overlay">
+  <div id="quiz-modal">
+    <div class="qm-header"><h3 id="qm-title">Knowledge Check</h3><p>Answer the questions below to test your understanding.</p></div>
+    <div id="quiz-body"></div>
+    <div id="quiz-footer"><button class="btn btn-primary" id="quiz-close-btn" onclick="closeQuiz()">Continue</button></div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   SOP CONTENT — Parsed from the Gowning SOP Document
+   ================================================================ */
+const SOP_CONTENT = [
+  {
+    title: "1.0 Purpose",
+    steps: [
+      "This SOP establishes the controlled procedure for plant entry, zone transition, and exit for Grade C & D areas.",
+      "It is designed for use in a Spatial Intelligence LMS environment where the left pane delivers step-by-step numbered instructions synchronized with Matterport 3D digital twin spatial anchors (\"marbles\") in the right pane.",
+      "This version additionally aligns with Scene-1 of the Production of API sequence \u2014 giving learners a complete visual journey from the plant exterior through the controlled manufacturing floor before any process training begins."
+    ]
+  },
+  {
+    title: "2.0 Scope",
+    steps: [
+      "All plant personnel (production, QC, engineering, housekeeping, maintenance) entering Grade C/D areas.",
+      "Authorized visitors accompanied by a Plant In-Charge.",
+      "Personnel transitioning between Grade D and Grade C zones.",
+      "LMS learners completing Scene-1 spatial orientation before proceeding to Scene-2 (15 m elevation area) and subsequent process scenes.",
+      "NOTE: Visitor access is restricted to Grade C & D only. Grade A/B access follows [ORG-SOP-XXX-A/B]. Process scene training (Scenes 2\u201315) begins only after this SOP\u2019s gowning competency assessment is passed."
+    ]
+  },
+  {
+    title: "3.0 Responsibility",
+    steps: [
+      "Shift Production Officer / Area Supervisor: Implementation, monitoring, and deviation correction.",
+      "QA Department: SOP ownership, training effectiveness review, and version control.",
+      "Plant In-Charge: Escort and supervision of all visitors throughout the facility visit.",
+      "LMS Training Coordinator: Marble anchor synchronization, scene-sequencing, and completion tracking.",
+      "All Personnel: Full compliance with this procedure and immediate reporting of any deviation."
+    ]
+  },
+  {
+    title: "4.0 Definitions",
+    steps: [
+      "Grade D (ISO 8): Controlled cleanroom zone requiring boiler suit, headgear, plant shoes, and hand disinfection.",
+      "Grade C (ISO 7): Higher-classification zone requiring all Grade D garments plus sterile hand gloves and additional disinfection.",
+      "Crossover Bench: Physical boundary in the change room separating the street side from the clean side. Personnel sit and swing legs across; no floor-level carry-over permitted.",
+      "Marble (Spatial Anchor): A Matterport digital twin hotspot synchronized with an LMS instructional step. Denoted by a unique ID (e.g., [M-01], [V-01]).",
+      "Air Curtain: High-velocity air barrier at the plant entry door that prevents entry of insects, dust, and airborne particles from outside.",
+      "Insect Detector: Electronic or UV-based device positioned at the entry to trap and detect insects before they can enter the plant.",
+      "Sticky Mat: Adhesive floor mat at the entry that removes particulate contamination from the soles of footwear.",
+      "Biometric Reader: Electronic access control system at the main gate requiring fingerprint, iris, or card authentication for entry.",
+      "SOP Binder Board: Wall-mounted display at the plant entrance showing the current entry/exit procedure abstract for quick visual reference.",
+      "Boiler Suit: Full-body lint-free coverall worn over unclassified garments when entering Grade C/D areas.",
+      "Cloth Booty: Fabric overboot worn by visitors over shoe covers as an additional contamination barrier.",
+      "Scene-1: The first module in the API Production spatial training sequence. Covers: plant exterior, entry controls, gowning, and transition to the controlled manufacturing floor."
+    ]
+  },
+  {
+    title: "5.0 Scene-1 GMP Fixture & Feature Reference",
+    steps: [
+      "The following elements must be visible and tagged in the Matterport 3D environment for Scene-1.",
+      "Plant exterior / multi-floor view \u2014 Orientation; identify levels, entry points, and classification zones [M-00]",
+      "\u2605 Biometric card access reader \u2014 Access control; only authorized personnel enter; no tailgating [M-00]",
+      "Insect detector (UV trap) \u2014 Contamination control from outside environment [M-00]",
+      "\u2605 Sticky mat at entry gate \u2014 Sole decontamination; learner must step on mat, no skip allowed [M-00]",
+      "Air curtain at main door \u2014 Prevents airborne contamination; must be operational before door opens [M-00]",
+      "Outside personal locker \u2014 Storage of non-plant items; mobile, food, umbrella, bag [M-01]",
+      "\u2605 SOP binder / abstract display board \u2014 Quick-reference entry/exit abstract visible at all times [M-01]",
+      "Plant layout / floor map display \u2014 Overall orientation before entering [M-01]",
+      "\u2605 Linen counter \u2014 Garment issuance: Fresh garment set issuance; verify garment ID, integrity, and size [M-05]",
+      "\u2605 Street shoe locker \u2014 Street shoes stored on street side; never cross bench [M-02]",
+      "Plant shoe locker \u2014 Plant shoes stored on clean side; shoe cover left on between shifts [M-03]",
+      "\u2605 Crossover bench \u2014 Critical contamination control boundary; sit-and-swing technique [M-02]",
+      "Shoe cover dispenser and waste bin \u2014 Disposable shoe covers applied before clean side [M-08]",
+      "\u2605 Hand sanitizer station #1 (shoe change exit) \u2014 First hand disinfection; dwell time observed [M-04]",
+      "Personal locker in Change Room No. 1 \u2014 Street clothes and personal items stored before gowning [M-06]",
+      "\u2605 Mirror in Change Room No. 1 \u2014 Self-inspection after donning unclassified garment [M-06]",
+      "\u2605 Change Room No. 2/3 gowning station \u2014 Boiler suit and headgear donning area [M-09]",
+      "\u2605 Mirror in Change Room No. 2/3 \u2014 Final full-gowning self-inspection before controlled area entry [M-09]",
+      "\u2605 Hand sanitizer station #2 (pre-airlock) \u2014 Second hand disinfection; post-gowning, pre-Grade D entry [M-10]",
+      "\u2605 Grade D airlock (ISO 8) \u2014 One-directional airlock; pressure differential display if fitted [M-11]",
+      "\u2605 Grade C airlock / hand glove donning station \u2014 Third disinfection; sterile gloves donned here [M-12]"
+    ]
+  },
+  {
+    title: "6.0 Garment Specification",
+    steps: [
+      "Unclassified Area \u2014 Plant Persons: Sky Blue. Hair net, open cap, shirt, trouser, plant shoe + shoe cover. Non-fibre shedding, lint-free.",
+      "Unclassified Area \u2014 Visitors: Sky Blue. Hair net, open cap, shirt, trouser, shoe cover over street shoes. Non-fibre shedding, lint-free.",
+      "Grade C/D \u2014 Plant, Housekeeping & Maintenance: Light Blue. Headgear, boiler suit, plant shoe. Non-fibre shedding, lint-free.",
+      "Grade C/D \u2014 Visitors: Light Blue. Headgear, boiler suit, cloth booty. Non-fibre shedding, lint-free.",
+      "Duration: Unclassified garment sets \u2014 one shift. Replace if soiled before shift ends.",
+      "Grade C/D garments (boiler suit, headgear): Single use per entry. Deposit in used-garment box on exit.",
+      "Visitor garments: Single use only. All to used-garment box on exit.",
+      "Plant shoes: Cleaned weekly. On the day following a rest day, clean with liquid soap, rinse, dry, and carry (not wear) into the plant."
+    ]
+  },
+  {
+    title: "7.0 Entry \u2014 Phase A: Exterior & Biometric Entry",
+    steps: [
+      "Read each step in the left pane. When you see a Marble ID, navigate to that location in the Matterport environment (right pane) to view the spatial demonstration.",
+      "Approach the plant main gate. Observe the SOP abstract display board \u2014 confirm the current entry procedure version is posted. [M-00]",
+      "Step squarely onto the sticky mat. Do not step around or skip the mat. [M-00]",
+      "Pass through or under the air curtain and insect detector at the entry door. [M-00]",
+      "Present entry access card (or use biometric reader) to open the main gate. Do not tailgate behind another person. [M-00]",
+      "DEVIATION RISK: The sticky mat, air curtain, and insect detector are your first three contamination control barriers. Bypassing any of them is a GMP deviation."
+    ]
+  },
+  {
+    title: "7.0 Entry \u2014 Phase B: Storage & Garment Issuance",
+    steps: [
+      "Store all personal belongings (bag, mobile device, food, umbrella) in the outside locker near the main entrance. [M-01]",
+      "Note the location of the SOP binder / entry abstract board on the wall \u2014 this is your reference during any inspection. [M-01]",
+      "Proceed to the linen counter. Collect one fresh polythene-bagged garment set (hair net, open cap, shirt, trouser). Verify garment integrity \u2014 no tears, soiling, or fibre-shedding before accepting. [M-05]",
+      "Review the plant layout display board to orient yourself to all zones and classify your intended work area. [M-01]"
+    ]
+  },
+  {
+    title: "7.0 Entry \u2014 Phase C\u2013D: Shoe Change & Hand Disinfection",
+    steps: [
+      "Enter the shoe change area. Sit on the crossover bench on the street side. [M-02]",
+      "Remove street shoes. Place in the street-shoe locker. Do not carry street shoes across the bench. [M-02]",
+      "Swing both legs to the clean side of the bench. [M-03]",
+      "Retrieve plant shoes from the plant-side locker. Put on plant shoes. [M-03]",
+      "If required by area protocol: apply a fresh disposable shoe cover over the plant shoes.",
+      "Disinfect hands at the automated/manual sanitizer station at the shoe-change area exit. Apply per [ORG-SOP-Hand-Sanitizer]. Observe full dwell time. [M-04]"
+    ]
+  },
+  {
+    title: "7.0 Entry \u2014 Phase E: Change Room No. 1",
+    steps: [
+      "Enter Change Room No. 1 with the polythene bag of unclassified garments. [M-06]",
+      "Remove street clothes. Store with all personal items (wallet, ornaments, woolens) in the locker provided. [M-06]",
+      "Don unclassified garments in sequence: Hair net \u2014 all hair fully covered. Open cap \u2014 over hair net. Shirt, then trouser. [M-06]",
+      "Observe in the mirror \u2014 confirm hair is fully covered and garments are correctly worn. [M-06]",
+      "Proceed to the staircase/corridor leading to the controlled floor. [M-07]"
+    ]
+  },
+  {
+    title: "7.0 Entry \u2014 Phase F: Change Room No. 2/3 Gowning",
+    steps: [
+      "Enter the designated Change Room No. 2 or 3. Sit on the crossover bench. [M-08]",
+      "Shoe cover exchange: Remove shoe cover from one shoe. Swing that leg to the clean area side. Remove shoe cover from the second shoe. Swing to clean side. [M-08]",
+      "Dispose shoe covers in the waste bin \u2014 not on the bench surface. [M-08]",
+      "Don the Grade C/D garment set over the already-worn unclassified garment: [M-09]",
+      "Headgear: place on head; tie strings at the back. Confirm no hair is visible. [M-09]",
+      "Boiler suit: step in without the hem touching the floor. Close zip fully. Tuck cap skirt inside the upper suit. [M-09]",
+      "Secure Velcro neck closure \u2014 closed but not restrictive. [M-09]",
+      "Observe in mirror. Confirm: no gap at cuffs, neck, or hem; no unclassified garment visible. [M-09]"
+    ]
+  },
+  {
+    title: "7.0 Entry \u2014 Phase G: Hand Disinfection #2 & Airlock",
+    steps: [
+      "Apply hand sanitizer at Station #2 in Change Room No. 2/3. Observe dwell time. [M-10]",
+      "Enter Grade D (ISO 8) area through the designated airlock. Observe one-directional flow \u2014 inner door opens only after outer door is fully closed. [M-11]",
+      "To enter Grade C (ISO 7): proceed to washing & sterilization room airlock. Don clean/sterile hand gloves. Apply Hand Sanitizer #3. Enter Grade C. [M-12]",
+      "NOTE: Personnel must not re-enter the change room from the controlled area without completing the full exit procedure."
+    ]
+  },
+  {
+    title: "8.0 Exit Procedure",
+    steps: [
+      "Phase H \u2014 Exit from Grade C: Enter the washing & sterilization room airlock. Remove hand gloves. Deposit in used-gloves bin. [M-13]",
+      "Phase I \u2014 Doffing in Change Room No. 2/3: Remove boiler suit and headgear. Place in used-garment box. [M-14]",
+      "Phase J \u2014 Crossover Bench: Sit on crossover bench. Apply shoe cover over one shoe; swing to exit side; repeat for second shoe. Proceed to staircase. [M-15]",
+      "Phase K \u2014 Change Room No. 1: Remove unclassified garment. If same-day reuse: fold and store in locker. End of shift: place in used-garment box. [M-16]",
+      "Dress in street clothes. [M-16]",
+      "Enter shoe change area. Sit. Remove plant shoes (do NOT remove shoe cover). Return plant shoes to locker. Don street shoes. [M-17]",
+      "Proceed through reception. Hold access card at proximity reader to exit. [M-18]"
+    ]
+  },
+  {
+    title: "9.0 Visitor Entry & Exit Procedure",
+    steps: [
+      "NOTE: Visitors permitted in Grade C & D areas ONLY. Plant In-Charge holds and operates all access cards throughout the visit.",
+      "Phase A \u2014 Reception Induction: Visitor deposits all aprons, woollen items, and non-essential belongings at reception. [V-01]",
+      "Plant In-Charge holds and operates all controlled-door access cards. [V-01]",
+      "Phase B \u2014 Shoe Change: Apply disposable shoe cover over both street shoes. Swing legs across bench. Disinfect hands. [V-02]",
+      "Phase C \u2014 Change Room No. 1 Visitor Gowning: Collect visitor garment set from cabinet. Secure personal items in pocket \u2014 not to enter controlled area. Don hair net, open cap, shirt, trouser over street clothes. Mirror check. [V-03]",
+      "Phase D \u2014 Change Room No. 2/3 Visitor Grade C/D Gowning: Apply cloth booty over shoe cover. Cross bench. Disinfect hands. Don headgear and boiler suit. Plant In-Charge verifies gowning integrity. Enter Grade D through airlock. If Grade C: don hand gloves; disinfect; enter. [V-04]",
+      "Visitor Exit: Exit Grade C \u2014 remove gloves in sterilization room airlock; deposit in used-gloves bin. [M-13]",
+      "Change Room No. 2/3: remove and deposit all controlled area garments in used-garment box.",
+      "Cross bench; remove cloth booty; proceed to Change Room No. 1.",
+      "Change Room No. 1: remove and deposit all visitor unclassified garments.",
+      "Shoe change area: sit; remove shoe cover; place in waste bin. [V-05]",
+      "Proceed to reception. Plant In-Charge operates access card to exit. [M-18]"
+    ]
+  },
+  {
+    title: "10.0\u201315.0 References, Deviations & Scene Transition",
+    steps: [
+      "Gowning Deviation Management: The following are critical deviations requiring immediate supervisor notification and re-gowning from the start.",
+      "Entry into a controlled area without completing the full gowning sequence.",
+      "Bypassing sticky mat, air curtain, or insect detector at the main gate.",
+      "Wearing non-conforming garment color or damaged/soiled garment.",
+      "Hair visible outside headgear or boiler suit.",
+      "Propping open or bypassing an airlock door.",
+      "Re-use of single-use garments (boiler suit, visitor garments) without laundering.",
+      "Visitor found unaccompanied in any controlled area.",
+      "Personal mobile device or food item found beyond the outside locker area.",
+      "Scene Transition: Scene-1 ends when the learner has (a) completed all gowning steps, (b) passed [M-12] Grade C airlock entry, (c) achieved \u226585% on the Scene-1 LMS knowledge check. The LMS then unlocks Scene-2.",
+      "References: EU GMP Annex 1 (2022), 21 CFR Part 211 Subpart B, ICH Q10 Section 3.2, Facility Contamination Control Strategy."
+    ]
+  }
+];
+
+
+/* ================================================================
+   ROOM EMBED URLs — 5 Marble AI rooms mapped
+   ================================================================ */
+const ROOM_EMBED_URLS = {
+  "Change Room Grade B": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2Fbbff0261-dae6-43a5-b6d2-2bfa6a975e69%2F28abc20e-8a28-4b7e-a3a5-1d284b2f5312_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2Fbbff0261-dae6-43a5-b6d2-2bfa6a975e69%2F2227aef7-c09c-4801-93e7-262e9d437ce9_ceramic_500k.spz&marbleWorldId=bbff0261-dae6-43a5-b6d2-2bfa6a975e69",
+  "Main Entrance": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F6d043e2d-9ea8-4cd1-9790-6e92fd286af6%2Fb353d72e-266d-4ad2-8946-b1a75e973988_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F6d043e2d-9ea8-4cd1-9790-6e92fd286af6%2F68ada648-8b4a-4e27-b1f5-5fcc94119e00_ceramic_500k.spz&marbleWorldId=6d043e2d-9ea8-4cd1-9790-6e92fd286af6",
+  "Entrance Lobby": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F35a5c24c-0f88-434c-a0b5-cc3a3b0650ba%2F350021e3-4207-433f-b9f4-2cfcd98508ca_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F35a5c24c-0f88-434c-a0b5-cc3a3b0650ba%2F8a6d1f1d-c94e-4757-a89e-a120f983358b_ceramic_500k.spz&marbleWorldId=35a5c24c-0f88-434c-a0b5-cc3a3b0650ba",
+  "Showroom": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F573e01d8-aadf-45e4-8743-c393ae209e79%2F7ee55199-9507-4372-8087-9299c06161d7_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F573e01d8-aadf-45e4-8743-c393ae209e79%2F015b657c-5c36-4b85-b5a2-836631b3f3e7_ceramic_500k.spz&marbleWorldId=573e01d8-aadf-45e4-8743-c393ae209e79",
+  "Change Room Grade C/D": "https://marble.worldlabs.ai/viewer.html?splatUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F4423064e-32dc-4a24-a823-dca9850574b7%2Fd22d4b17-dfa7-491f-b76f-a46a7fe9b9db_ceramic.spz&mobileUrl=https%3A%2F%2Fcdn.marble.worldlabs.ai%2F4423064e-32dc-4a24-a823-dca9850574b7%2F3cfe82f1-36d0-4c00-b845-40379158ee0c_ceramic_500k.spz&marbleWorldId=4423064e-32dc-4a24-a823-dca9850574b7"
+};
+
+const ROOM_PANORAMA_FALLBACK_IMAGES = {
+  "Change Room Grade B": "",
+  "Main Entrance": "",
+  "Entrance Lobby": "",
+  "Showroom": "",
+  "Change Room Grade C/D": ""
+};
+
+
+/* ================================================================
+   MARBLE ANCHOR DATA — from SOP Tables 5, 6, 7
+   ================================================================ */
+const MARBLE_TO_ROOM = {
+  "M-00":"Change Room Grade B",
+  "M-01":"Entrance Lobby","M-05":"Showroom",
+  "M-02":"Change Room Grade C/D","M-03":"Change Room Grade C/D",
+  "M-04":"Change Room Grade C/D","M-06":"Change Room Grade C/D",
+  "M-07":"Change Room Grade C/D","M-08":"Change Room Grade C/D",
+  "M-09":"Change Room Grade C/D","M-10":"Change Room Grade C/D",
+  "M-11":"Change Room Grade C/D","M-12":"Change Room Grade C/D",
+  "M-13":"Change Room Grade C/D","M-14":"Change Room Grade C/D",
+  "M-15":"Change Room Grade C/D","M-16":"Entrance Lobby",
+  "M-17":"Entrance Lobby","M-18":"Main Entrance",
+  "V-01":"Main Entrance","V-02":"Main Entrance","V-03":"Main Entrance",
+  "V-04":"Change Room Grade C/D","V-05":"Entrance Lobby"
+};
+
+const MARBLE_DATA = {
+  "M-00":{loc:"Change Room Grade B / Main Gate",desc:"Exterior orientation; SOP binder board; biometric reader; insect detector; sticky mat; air curtain",action:"Orient learner to site perimeter. Identify biometric entry system. Observe sticky mat and air curtain."},
+  "M-01":{loc:"Main Entrance Lobby / Locker Area",desc:"Pre-entry: personal storage; access card swipe; SOP binder",action:"Store all personal items in locker. Present access card at proximity reader. Note SOP binder location."},
+  "M-02":{loc:"Shoe Change Area \u2014 Street Side",desc:"Remove street shoes; cross over bench",action:"Remove street shoes. Place in street-shoe locker. Do NOT carry across bench."},
+  "M-03":{loc:"Shoe Change Area \u2014 Plant Side",desc:"Don plant shoes + fresh shoe cover",action:"Retrieve plant shoes from plant-side locker. Apply disposable shoe cover."},
+  "M-04":{loc:"Hand Sanitizer Station #1",desc:"Hand disinfection #1 at shoe change exit",action:"Apply automated/manual sanitizer. Observe full dwell time before entering change room."},
+  "M-05":{loc:"Linen Counter / Garment Issuance",desc:"Issuance of fresh garment set",action:"Collect polythene bag with fresh garment set. Verify integrity \u2014 no tears, soiling, or fibre shedding."},
+  "M-06":{loc:"Change Room No. 1 \u2014 Unclassified Zone",desc:"Don unclassified area garment; use mirror",action:"Remove street clothes; store in locker. Don hair net, open cap, shirt, trouser. Mirror inspect."},
+  "M-07":{loc:"Staircase / Transition Corridor",desc:"Transition from unclassified to controlled floor",action:"Proceed to controlled-area floor. No re-entry to street side without completing exit procedure."},
+  "M-08":{loc:"Change Room No. 2/3 \u2014 Crossover Bench",desc:"Shoe cover exchange at crossover bench",action:"Remove shoe cover one foot at a time; swing leg to clean side; dispose in bin."},
+  "M-09":{loc:"Change Room No. 2/3 \u2014 Gowning Station",desc:"Don Grade C/D garment (boiler suit + headgear)",action:"Headgear, then boiler suit. Close zip; tuck cap skirt; secure Velcro. Full mirror inspection."},
+  "M-10":{loc:"Hand Sanitizer Station #2",desc:"Hand disinfection #2 (post-gowning, pre-airlock)",action:"Apply sanitizer. Observe dwell time. Do not touch door handles before dwell completes."},
+  "M-11":{loc:"Air Lock \u2014 Grade D (ISO 8) Entry",desc:"Entry into Grade D through airlock; one-directional flow",action:"Wait for outer door to close before opening inner. No propping. Observe pressure gauge."},
+  "M-12":{loc:"Air Lock \u2014 Grade C (ISO 7) Entry",desc:"Don hand gloves; Hand disinfection #3",action:"Apply sterile/clean hand gloves. Apply hand sanitizer. Enter Grade C area."},
+  "M-13":{loc:"Grade C Airlock \u2014 Exit Side",desc:"Remove hand gloves on exit from Grade C",action:"Remove gloves. Deposit in used-gloves bin. Do not reuse."},
+  "M-14":{loc:"Change Room No. 2/3 \u2014 Doffing Station",desc:"Remove controlled-area garment",action:"Remove boiler suit and headgear. Place in used-garment box."},
+  "M-15":{loc:"Change Room No. 2/3 \u2014 Exit Bench",desc:"Re-apply shoe cover before crossing bench",action:"Apply shoe cover over one shoe; swing to exit side; repeat. Proceed to staircase."},
+  "M-16":{loc:"Change Room No. 1 \u2014 Locker",desc:"Remove or store unclassified garment",action:"Same-day reuse: fold and store. End of shift: place in used-garment box."},
+  "M-17":{loc:"Shoe Change Area \u2014 Exit Side",desc:"Return plant shoes; don street footwear",action:"Do NOT remove shoe cover from plant shoes. Return to locker. Cross bench. Don street shoes."},
+  "M-18":{loc:"Main Entrance / Reception \u2014 Exit",desc:"Exit via access card; no tailgating",action:"Hold access card at proximity reader. Exit through door. Do not hold open for others."},
+  "V-01":{loc:"Reception / Visitor Induction Point",desc:"Visitor induction; belongings deposit; Plant In-Charge holds access card",action:"Deposit aprons, woollen items at reception. Plant In-Charge holds all entry/exit cards."},
+  "V-02":{loc:"Shoe Change Area (Visitor)",desc:"Shoe cover over street shoes (no shoe exchange)",action:"Apply disposable shoe cover over both street shoes. Swing legs across bench."},
+  "V-03":{loc:"Change Room No. 1 \u2014 Visitor Cabinet",desc:"Collect and don visitor unclassified garment set",action:"Take visitor garment set from cabinet. Secure personal items. Don garments. Mirror check."},
+  "V-04":{loc:"Change Room No. 2/3 \u2014 Visitor Gowning",desc:"Don visitor Grade C/D garment over unclassified garment",action:"Apply cloth booty. Cross bench. Disinfect hands. Don headgear and boiler suit. PIC verifies."},
+  "V-05":{loc:"Exit \u2014 Shoe Change Area (Visitor)",desc:"Remove and dispose shoe cover on exit",action:"Sit. Remove shoe cover. Place in waste bin. Do not leave on bench."}
+};
+
+const ROOM_DESCRIPTIONS = {
+  "Change Room Grade B":"Exterior view of the manufacturing plant \u2014 biometric access, sticky mat, air curtain, insect detector",
+  "Main Entrance":"Main entrance gate with visitor induction, reception desk, access card exit, and visitor protocol area",
+  "Entrance Lobby":"Entrance lobby with personal lockers, SOP binder board, plant layout display, and locker area",
+  "Showroom":"Linen counter / garment issuance point for fresh unclassified garment sets",
+  "Change Room Grade C/D":"Change Room No. 2/3 \u2014 crossover bench, gowning station, sanitizer stations, Grade D/C airlocks"
+};
+const ROOM_SCENES = {
+  "Change Room Grade B":"Scene-1 / M-00",
+  "Main Entrance":"Scene-1 / M-18, V-01\u2013V-03",
+  "Entrance Lobby":"Scene-1 / M-01, M-16\u2013M-17, V-05",
+  "Showroom":"Scene-1 / M-05",
+  "Change Room Grade C/D":"Scene-1 / M-02\u2013M-15, V-04"
+};
+
+const ROOMS = ["Main Entrance","Entrance Lobby","Showroom","Change Room Grade C/D","Change Room Grade B"];
+
+/* Quiz sections: 0-indexed section indices 6,8,10,12 = sections 7,9,11,13 */
+const QUIZ_SECTIONS = [6, 8, 10, 12];
+
+const QUIZ_DATA = {
+  6: [
+    {q:"What are the first three contamination control barriers at the plant exterior?",
+     options:["A) Biometric reader, air curtain, crossover bench","B) Sticky mat, air curtain, insect detector","C) SOP binder, sticky mat, shoe cover","D) Hand sanitizer, locker, hair net"],correct:1},
+    {q:"What happens if an unauthorized person attempts to tailgate through the biometric gate?",
+     options:["A) The gate remains open for both","B) An alarm sounds but they can enter","C) It is a GMP deviation \u2014 only authorized card/biometric holders may enter; no tailgating permitted","D) The supervisor manually approves entry"],correct:2}
+  ],
+  8: [
+    {q:"What is the purpose of the crossover bench in the shoe change area?",
+     options:["A) A resting spot between zones","B) A critical contamination control boundary \u2014 personnel sit and swing legs across; no floor-level carry-over is permitted","C) Storage for shoe covers","D) A cleaning station for plant shoes"],correct:1},
+    {q:"At Hand Sanitizer Station #1, what must be observed?",
+     options:["A) Quick rinse under water","B) Apply sanitizer and immediately proceed","C) Apply automated/manual sanitizer and observe the full dwell time before entering the change room","D) Use soap and water only"],correct:2}
+  ],
+  10: [
+    {q:"In what order must Grade C/D garments be donned in Change Room No. 2/3?",
+     options:["A) Boiler suit first, then headgear","B) Headgear first (tie strings at back), then boiler suit (step in without hem touching floor), close zip, tuck cap skirt, secure Velcro","C) Shirt and trouser, then boiler suit","D) Any order is acceptable"],correct:1},
+    {q:"What 5 checkpoints must you verify in the mirror after full gowning?",
+     options:["A) Color, size, brand, material, tag","B) No gap at cuffs, neck, or hem; no unclassified garment visible; no hair visible","C) Shoe covers on, badge visible, pockets empty","D) Headgear strings tied, trouser cuffs folded"],correct:1}
+  ],
+  12: [
+    {q:"How many hand disinfection steps occur during a complete entry sequence to Grade C?",
+     options:["A) One \u2014 at the main entrance","B) Two \u2014 shoe change exit and pre-airlock","C) Three \u2014 Station #1 at shoe change exit, Station #2 in Change Room 2/3, and Station #3 at Grade C airlock","D) Four \u2014 including one at reception"],correct:2},
+    {q:"What must happen at the Grade D airlock before the inner door can be opened?",
+     options:["A) Both doors can be opened simultaneously","B) The outer door must be fully closed first \u2014 one-directional flow; no propping open","C) A supervisor must approve entry","D) Hand sanitizer must be applied inside the airlock"],correct:1}
+  ]
+};
+
+
+/* ================================================================
+   APPLICATION STATE
+   ================================================================ */
+let currentSection = 0, currentRoom = "Change Room Grade B";
+let completedSections = new Set();
+let quizScore = {passed:0, total:0};
+let anchorPanelOpen = false;
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderSOP();
+  renderRoomTabs();
+  setActiveSection(0);
+  switchRoom("Change Room Grade B");
+  initDividerDrag();
+});
+
+/* ================================================================
+   SOP RENDERING
+   ================================================================ */
+function renderSOP() {
+  const c = document.getElementById("sop-content");
+  c.innerHTML = "";
+  document.getElementById("hdr-total").textContent = SOP_CONTENT.length;
+  SOP_CONTENT.forEach((sec, idx) => {
+    const div = document.createElement("div");
+    div.className = "sop-section";
+    const header = document.createElement("div");
+    header.className = "sop-section-header";
+    header.innerHTML = `<div class="sec-num">${idx+1}</div><div class="sec-title">${sec.title}</div><div class="chevron">\u203A</div>`;
+    header.onclick = () => setActiveSection(idx);
+    const body = document.createElement("div");
+    body.className = "sop-section-body";
+    body.innerHTML = sec.steps.map((step, si) => {
+      const isNote = step.startsWith("NOTE:") || step.startsWith("DEVIATION RISK:");
+      if (isNote) return `<div class="sop-note">${parseMarbles(step)}</div>`;
+      return `<div class="sop-step" data-section="${idx}" data-step="${si}">${si+1}. ${parseMarbles(step)}</div>`;
+    }).join("");
+    div.appendChild(header);
+    div.appendChild(body);
+    c.appendChild(div);
+  });
+}
+
+function parseMarbles(text) {
+  return text.replace(/\[(M-\d{2}|V-\d{2})\]/g, (m, id) => {
+    const d = MARBLE_DATA[id];
+    const desc = d ? d.desc : id;
+    const room = MARBLE_TO_ROOM[id] || "Unknown";
+    return `<span class="marble-badge" onclick="onMarbleClick(event,'${id}')" data-marble="${id}">\u{1F4CD} ${id}<span class="marble-tooltip">${desc}<br><em>Room: ${room}</em></span></span>`;
+  });
+}
+
+function setActiveSection(idx) {
+  currentSection = idx;
+  document.querySelectorAll(".sop-section-header").forEach((h,i) => {
+    h.classList.toggle("active", i===idx);
+    if (completedSections.has(i)) h.classList.add("completed-sec");
+  });
+  document.getElementById("hdr-section").textContent = idx+1;
+  document.getElementById("sop-sec-num").textContent = idx+1;
+  document.getElementById("sop-sec-name").textContent = SOP_CONTENT[idx].title;
+  const ah = document.querySelectorAll(".sop-section-header")[idx];
+  if (ah) ah.scrollIntoView({behavior:"smooth",block:"nearest"});
+  updateNavButtons();
+  updateMarkButton();
+}
+
+function onMarbleClick(e, id) {
+  e.stopPropagation();
+  document.querySelectorAll(".sop-step.highlighted").forEach(el => el.classList.remove("highlighted"));
+  const step = e.currentTarget.closest(".sop-step");
+  if (step) step.classList.add("highlighted");
+  const room = MARBLE_TO_ROOM[id];
+  if (room) switchRoom(room);
+}
+
+/* ================================================================
+   ROOM TABS & VIEWER
+   ================================================================ */
+function renderRoomTabs() {
+  document.getElementById("room-tabs").innerHTML = ROOMS.map(n =>
+    `<div class="room-tab" data-room="${n}" onclick="switchRoom('${n}')">${n}</div>`
+  ).join("");
+}
+
+function switchRoom(name) {
+  currentRoom = name;
+  document.querySelectorAll(".room-tab").forEach(t => t.classList.toggle("active", t.dataset.room===name));
+  document.getElementById("hdr-room").textContent = name;
+  const va = document.getElementById("viewer-area");
+  const url = ROOM_EMBED_URLS[name];
+  const pano = ROOM_PANORAMA_FALLBACK_IMAGES[name];
+  if (url) {
+    va.innerHTML = `<iframe src="${url}" allowfullscreen allow="xr-spatial-tracking"></iframe>`;
+  } else if (pano) {
+    va.innerHTML = `<div style="width:100%;height:100%;overflow:hidden;cursor:grab" id="pano-c"><img src="${pano}" style="display:block;min-width:200%;height:100%;object-fit:cover" id="pano-img"></div>`;
+    initPanoDrag();
+  } else {
+    va.innerHTML = `<div id="viewer-placeholder"><div class="icon">&#127981;</div><div>${name}</div><div style="font-size:11px;margin-top:4px;opacity:.6">No embed configured</div></div>`;
+  }
+  updateRoomInfo(name);
+}
+
+function initPanoDrag(){const c=document.getElementById("pano-c"),img=document.getElementById("pano-img");if(!c||!img)return;let d=false,sx=0,sl=0;c.onmousedown=e=>{d=true;sx=e.pageX;sl=c.scrollLeft;c.style.cursor="grabbing"};c.onmousemove=e=>{if(!d)return;c.scrollLeft=sl-(e.pageX-sx)};c.onmouseup=()=>{d=false;c.style.cursor="grab"};c.onmouseleave=()=>{d=false;c.style.cursor="grab"}}
+
+function updateRoomInfo(name) {
+  const anchors = Object.entries(MARBLE_TO_ROOM).filter(([,r])=>r===name).map(([id])=>id);
+  document.getElementById("ri-name").textContent = name;
+  document.getElementById("ri-meta").textContent = `${ROOM_SCENES[name]||"\u2014"} \u00B7 ${anchors.length} anchor(s)`;
+  document.getElementById("ri-desc").textContent = ROOM_DESCRIPTIONS[name]||"";
+  document.getElementById("ap-title").textContent = `Marble Anchors \u2014 ${name}`;
+  const list = document.getElementById("anchor-list");
+  if (!anchors.length) {
+    list.innerHTML = '<div style="padding:16px;text-align:center;color:var(--grey-text);font-size:12px">No anchors mapped to this room.</div>';
+  } else {
+    list.innerHTML = anchors.map(id => {
+      const d = MARBLE_DATA[id]||{};
+      return `<div class="anchor-item"><div class="aid">\u{1F4CD} ${id}</div><div class="aloc">${d.loc||"\u2014"}</div><div class="aact">${d.action||"\u2014"}</div></div>`;
+    }).join("");
+  }
+}
+
+function toggleAnchorPanel(){anchorPanelOpen=!anchorPanelOpen;document.getElementById("anchor-panel").classList.toggle("open",anchorPanelOpen)}
+
+/* NAV */
+function navStep(dir){const n=currentSection+dir;if(n>=0&&n<SOP_CONTENT.length)setActiveSection(n)}
+function updateNavButtons(){document.getElementById("btn-prev").disabled=currentSection<=0;document.getElementById("btn-next").disabled=currentSection>=SOP_CONTENT.length-1}
+
+/* MARK COMPLETE */
+function markComplete(){
+  completedSections.add(currentSection);
+  updateMarkButton();
+  document.querySelectorAll(".sop-section-header")[currentSection]?.classList.add("completed-sec");
+  if(QUIZ_SECTIONS.includes(currentSection))showQuiz(currentSection);
+}
+function updateMarkButton(){
+  const b=document.getElementById("btn-mark");
+  if(completedSections.has(currentSection)){b.textContent="\u2713 Completed";b.classList.add("completed")}
+  else{b.textContent="Mark Complete";b.classList.remove("completed")}
+}
+
+/* QUIZ */
+function showQuiz(si){
+  const qs=QUIZ_DATA[si];if(!qs||!qs.length)return;
+  document.getElementById("qm-title").textContent=`Knowledge Check \u2014 ${SOP_CONTENT[si].title}`;
+  const body=document.getElementById("quiz-body");body.innerHTML="";
+  let answered=0;const total=qs.length;
+  qs.forEach((q,qi)=>{
+    const qd=document.createElement("div");qd.className="quiz-question";
+    qd.innerHTML=`<div class="qq-text">${qi+1}. ${q.q}</div>`;
+    q.options.forEach((opt,oi)=>{
+      const btn=document.createElement("button");btn.className="quiz-option";btn.textContent=opt;
+      btn.onclick=()=>{
+        if(btn.classList.contains("answered"))return;
+        qd.querySelectorAll(".quiz-option").forEach(b=>b.classList.add("answered"));
+        if(oi===q.correct){btn.classList.add("correct");quizScore.passed++}
+        else{btn.classList.add("wrong");qd.querySelectorAll(".quiz-option")[q.correct].classList.add("correct")}
+        quizScore.total++;answered++;updateScoreBadge();
+        if(answered===total)document.getElementById("quiz-close-btn").style.display="inline-block";
+      };
+      qd.appendChild(btn);
+    });
+    body.appendChild(qd);
+  });
+  document.getElementById("quiz-close-btn").style.display="none";
+  document.getElementById("quiz-overlay").classList.add("visible");
+}
+function closeQuiz(){document.getElementById("quiz-overlay").classList.remove("visible")}
+function updateScoreBadge(){document.getElementById("hdr-score").textContent=`\u2713 ${quizScore.passed}/${quizScore.total} checks passed`}
+
+/* DIVIDER */
+function initDividerDrag(){
+  const dv=document.getElementById("divider"),mn=document.getElementById("main");let d=false;
+  dv.addEventListener("mousedown",e=>{e.preventDefault();d=true;document.body.style.cursor="col-resize";document.body.style.userSelect="none"});
+  document.addEventListener("mousemove",e=>{if(!d)return;const r=mn.getBoundingClientRect();let p=((e.clientX-r.left)/r.width)*100;p=Math.max(25,Math.min(70,p));document.documentElement.style.setProperty("--left-pct",p)});
+  document.addEventListener("mouseup",()=>{if(d){d=false;document.body.style.cursor="";document.body.style.userSelect=""}});
+}
+</script>
+</body>
+</html>
